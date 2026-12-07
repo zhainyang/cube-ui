@@ -198,9 +198,11 @@
     },
     watch: {
       data() {
-        setTimeout(() => {
+        const timer = setTimeout(() => {
+          this.refreshTimers.delete(timer)
           this.forceUpdate(true)
         }, this.refreshDelay)
+        this.refreshTimers.add(timer)
       },
       pullDownRefresh: {
         handler(newVal, oldVal) {
@@ -238,6 +240,9 @@
         },
         deep: true
       }
+    },
+    created() {
+      this.refreshTimers = new Set()
     },
     activated() {
       /* istanbul ignore next */
@@ -296,6 +301,8 @@
         this.scroll && this.scroll.refresh()
       },
       destroy() {
+        this.refreshTimers.forEach(timer => clearTimeout(timer))
+        this.refreshTimers.clear()
         this.scroll && this.scroll.destroy()
         this.scroll = null
       },
@@ -309,7 +316,7 @@
         this.$emit(EVENT_CLICK, item)
       },
       async forceUpdate(dirty = false, nomore = false) {
-        if (this.isPullDownUpdating) {
+        if (!this.scroll || this.isPullDownUpdating) {
           return
         }
 
@@ -318,6 +325,9 @@
           this.isPullDownUpdating = true
           await this._waitFinishPullDown()
           this.isPullDownUpdating = false
+          if (!this.scroll) {
+            return
+          }
           await this._waitResetPullDown(dirty)
         } else if (this.pullUpLoad && this.isPullUpLoad) {
           this.isPullUpLoad = false
@@ -415,6 +425,9 @@
       },
       _calculateMinHeight() {
         const { wrapper, listWrapper } = this.$refs
+        if (!wrapper || !listWrapper) {
+          return
+        }
         const pullUpLoad = this.pullUpLoad
         const pullDownRefresh = this.pullDownRefresh
         let minHeight = 0
@@ -515,7 +528,7 @@
       },
       _getPullUpEleHeight() {
         const listWrapper = this.$refs.listWrapper
-        const pullup = listWrapper.nextElementSibling
+        const pullup = listWrapper && listWrapper.nextElementSibling
         if (!pullup) {
           this.pullUpHeight = 0
           return
