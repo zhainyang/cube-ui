@@ -1,0 +1,19 @@
+src/components/picker/picker.vue
+  s_1000da6a3ec5b0::t_b9570b348c484a 291-293
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "3ae566bceaf6c58fd501c2bae8343b13a4c1eeb0",
+  "prompts": {},
+  "sessions": {
+    "s_1000da6a3ec5b0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a24e90-ba13-7320-838e-498f114b9ade",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "zhainaiyang <zhainaiyang@didiglobal.com>"
+    }
+  }
+}
